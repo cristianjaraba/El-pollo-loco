@@ -307,6 +307,12 @@ address {
     font-style: normal;
 }
 
+/* iOS turns postal addresses into links automatically: keep them as plain text */
+a[x-apple-data-detectors] {
+    color: inherit !important;
+    text-decoration: none !important;
+}
+
 section,
 footer {
     font-family: 'Comic Sans MS';
