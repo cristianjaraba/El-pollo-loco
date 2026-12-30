@@ -148,6 +148,7 @@ function handleKeyDown(event) {
     switch (event.keyCode) {
         case 68:
             keyboard.D = true;
+            if (!event.repeat) keyboard.throwRequested = true;
             break;
         case 40:
             keyboard.DOWN = true;
@@ -207,30 +208,51 @@ document.addEventListener('keyup', handleKeyUp);
 // ---------- TOUCH / MOBILE CONTROLS ----------
 
 /**
+ * Minimum time (ms) a touch counts as pressed. On slow devices the game
+ * loop can pause for over 100ms and would otherwise miss short taps.
+ */
+const MIN_TOUCH_MS = 120;
+
+/**
  * Wires up touch event listeners on a control element so that touching
  * it sets the given {@link Keyboard} property to `true`, and releasing
- * or cancelling the touch sets it back to `false`.
+ * or cancelling the touch sets it back to `false`, but not before
+ * {@link MIN_TOUCH_MS} have passed since the touch began.
  *
  * @param {HTMLElement} element - The touch control element (e.g. an arrow button).
  * @param {string} keyProp - The {@link Keyboard} property to toggle (e.g. 'LEFT', 'RIGHT', 'SPACE', 'D').
  * @returns {void}
  */
 function addTouchControl(element, keyProp) {
-    element.addEventListener('touchstart', function() {
+    let pressedAt = 0;
+    let releaseTimeout;
+
+    const release = () => {
+        const remaining = MIN_TOUCH_MS - (Date.now() - pressedAt);
+        clearTimeout(releaseTimeout);
+        if (remaining > 0) {
+            releaseTimeout = setTimeout(() => { keyboard[keyProp] = false; }, remaining);
+        } else {
+            keyboard[keyProp] = false;
+        }
+    };
+
+    element.addEventListener('touchstart', () => {
+        clearTimeout(releaseTimeout);
+        pressedAt = Date.now();
         keyboard[keyProp] = true;
     });
-    element.addEventListener('touchend', function() {
-        keyboard[keyProp] = false;
-    });
-    element.addEventListener('touchcancel', function() {
-        keyboard[keyProp] = false;
-    });
+    element.addEventListener('touchend', release);
+    element.addEventListener('touchcancel', release);
 }
 
 addTouchControl(btnLeftRef, 'LEFT');
 addTouchControl(btnRightRef, 'RIGHT');
 addTouchControl(btnUpRef, 'SPACE');
 addTouchControl(THROWABLERightRef, 'D');
+THROWABLERightRef.addEventListener('touchstart', () => {
+    keyboard.throwRequested = true;
+});
 
 // ---------- ORIENTATION / RESPONSIVE LAYOUT ----------
 
@@ -271,7 +293,7 @@ function showPortraitLayout(rotateIcon, title, canvasWrapper, impressumBtn) {
  */
 function showLandscapeLayout(rotateIcon, title, canvasWrapper) {
     rotateIcon.style.display = 'none';
-    title.style.display = 'flex';
+    title.style.display = ''; // style.css decides, depending on the screen size
     canvasWrapper.style.display = 'flex';
     document.body.style.backgroundImage = `url('img/5_background/bg_img.png')`;
 }
@@ -321,7 +343,7 @@ function updateGameUi() {
     const touchDisplay = isPlaying && landscapeQuery.matches ? 'flex' : 'none';
     arrowsContainerRef.style.display = touchDisplay;
     throwContainerRef.style.display = touchDisplay;
-    impressumBtn.style.display = isPlaying || portraitQuery.matches ? 'none' : 'flex';
+    impressumBtn.style.display = isPlaying || portraitQuery.matches ? 'none' : 'block';
 }
 
 portraitQuery.addEventListener('change', handleOrientationChange);

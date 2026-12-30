@@ -16,4 +16,6 @@ class Keyboard{
     SPACE = false;
     /** @type {boolean} Whether the throw-bottle control is currently pressed. */
     D = false;
+    /** @type {boolean} Set on each throw press and cleared once the game loop has read it, so short taps are not missed. */
+    throwRequested = false;
 }

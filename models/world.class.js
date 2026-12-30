@@ -174,14 +174,16 @@ class World {
     // ---------- THROWABLE OBJECTS ----------
 
     /**
-     * If the throw key is pressed and the character has bottles,
+     * If the throw key is held or was tapped since the last check, and the character has bottles,
      * spawns a new thrown bottle near the character, plays the throw
      * sound, deducts bottle "ammo", and resets the idle timer.
      *
      * @returns {void}
      */
     checkThrowObjects() {
-        if (this.keyboard.D && this.character.bottles > 0) {
+        const wantsToThrow = this.keyboard.D || this.keyboard.throwRequested;
+        this.keyboard.throwRequested = false;
+        if (wantsToThrow && this.character.bottles > 0) {
             let throwableObject = new ThrowableObject(this.character.x + 100, this.character.y + 100);
             AudioHub.playOne(AudioHub.BOTTLE_THROW);
             this.throwableObjects.push(throwableObject);

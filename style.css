@@ -49,6 +49,17 @@ h1 {
     margin-top: 20px;
 }
 
+/* Game title: only on large screens (the impressum h1 is not affected) */
+#title {
+    display: none;
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+    #title {
+        display: block;
+    }
+}
+
 /* CANVAS / GAME SCREEN */
 
 .canvas-wrapper {
@@ -193,13 +204,15 @@ button img {
 span {
     background-color: #c03136;
 
-    padding: 5px;
+    padding: 10px;
 
     border-radius: 20px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    /* Center the capitals themselves: the font's line metrics differ between
+       Windows and mobile. Needs display: block, has no effect on flex. */
+    display: block;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
 }
 
 /* DIALOG */
@@ -272,13 +285,15 @@ dialog {
 
     background-color: #c03136;
 
-    padding: 5px;
+    padding: 10px;
 
     border-radius: 20px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    /* Center the capitals themselves: the font's line metrics differ between
+       Windows and mobile. Needs display: block, has no effect on flex. */
+    display: block;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
 }
 
 /* IMPRESSUM PAGE */
