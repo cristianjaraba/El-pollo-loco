@@ -52,7 +52,10 @@ h1 {
 /* CANVAS / GAME SCREEN */
 
 .canvas-wrapper {
+    touch-action: manipulation;
+
     width: min(720px, 96vw, 88vh * (720 / 480));
+    width: min(720px, 96vw, 88dvh * (720 / 480));
     aspect-ratio: 720 / 480;
     height: auto;
 
@@ -82,6 +85,7 @@ canvas {
 
 #start_img {
     width: min(720px, 96vw, 88vh * (720 / 480));
+    width: min(720px, 96vw, 88dvh * (720 / 480));
     aspect-ratio: 720 / 480;
     height: auto;
 
@@ -97,24 +101,6 @@ canvas {
     display: none;
 
     border-radius: 10px;
-}
-
-/* FULLSCREEN */
-.full-screen-btn {
-    background: none;
-    border: none;
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 10;
-    display: none;
-}
-
-.full-screen-btn img {
-    height: 25px;
-    width: 25px;
-
-    cursor: pointer;
 }
 
 /* VOLUME BUTTONS */
@@ -155,6 +141,7 @@ canvas {
     left: 0;
     right: 0;
     margin: auto;
+    width: fit-content;
     z-index: 9999;
     cursor: pointer;
     display: flex;
@@ -168,11 +155,10 @@ canvas {
 .btns_container {
 
     position: absolute;
-    top: 0px;
+    top: 0;
     left: 0;
     right: 0;
-    bottom: 350px;
-    margin: auto;
+    height: 27%;
 
     display: flex;
     align-items: center;
@@ -332,53 +318,59 @@ footer {
     display: none;
 }
 
-.control-btn{
-    background-color: transparent;
-    border: none;
+/* Left thumb: move. Right thumb: jump and throw. */
+.arrows-container,
+.throw-container {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+
+    display: none;
+    align-items: flex-end;
+    gap: 16px;
 }
 
 .arrows-container {
-    width: clamp(90px, 19vw, 130px);
-    height: clamp(90px, 19vw, 130px);
+    left: calc(20px + env(safe-area-inset-left, 0px));
+}
 
-    outline: 2px white solid;
-    border-radius: 50%;
+.throw-container {
+    right: calc(20px + env(safe-area-inset-right, 0px));
+}
 
-    position: fixed;
-    bottom: 0;
-    right: 0;
-
-    padding: clamp(8px, 2.5vw, 16px);
+.control-btn {
+    width: 64px;
+    height: 64px;
+    padding: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: clamp(4px, 1.5vw, 10px);
 
-    display: none;
-}
-
-.throw-container{
-    width: clamp(70px, 15vw, 100px);
-    height: clamp(70px, 15vw, 100px);
-
-    outline: 2px white solid;
+    background-color: rgba(0, 0, 0, 0.35);
+    border: 2px solid white;
     border-radius: 50%;
 
-    position: fixed;
-    left: 0;
-    bottom: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.throw-container svg,
-.arrows-container svg{
+.control-btn:active {
+    background-color: rgba(192, 49, 54, 0.8);
+}
+
+.control-btn svg {
     fill: white;
 }
 
-#up_btn{
-    align-self: flex-start;
+#throw_btn {
+    margin-bottom: 40px;
+}
+
+/* Prevent double-tap zoom and selection on touch controls */
+.arrows-container,
+.throw-container,
+.control-btn {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }

@@ -78,11 +78,9 @@ class AudioHub {
      * @returns {void}
      */
     static playOne(sound) {
-        if (this.isMuted) {
-            sound.volume = 0;
-        } else {
-            sound.volume = 0.2;
-        }
+        // iOS ignores `volume`, so muting has to use `muted`.
+        sound.muted = this.isMuted;
+        sound.volume = 0.2;
         sound.currentTime = 0;
 
         const promise = sound.play();
@@ -121,27 +119,27 @@ class AudioHub {
     }
 
     /**
-     * Mutes all sounds by setting their volume to 0
+     * Mutes all sounds via their `muted` property
      * and marks the AudioHub as muted.
      *
      * @returns {void}
      */
     static mute() {
         AudioHub.allSounds.forEach(sound => {
-            sound.volume = 0;
+            sound.muted = true;
         });
         this.isMuted = true;
     }
 
     /**
-     * Unmutes all sounds by restoring their default volume
+     * Unmutes all sounds via their `muted` property
      * and marks the AudioHub as unmuted.
      *
      * @returns {void}
      */
     static unmute() {
         AudioHub.allSounds.forEach(sound => {
-            sound.volume = 0.2;
+            sound.muted = false;
         });
         this.isMuted = false;
     }

@@ -32,8 +32,7 @@ let sound = getSoundFromLocalStorage();
 
 /**
  * Starts the game by creating a new World instance bound to the canvas,
- * revealing the volume and play/pause controls, showing the fullscreen
- * button, and applying the correct layout for the current orientation.
+ * revealing the volume and play/pause controls, and applying the correct layout for the current orientation.
  *
  * @returns {void}
  */
@@ -42,7 +41,6 @@ function startGame() {
     world = new World(canvas, keyboard);
     showVolumeBtns();
     showPlayPauseBtn();
-    document.getElementById('full-screen-btn').style.display = 'flex';
     handleOrientationChange();
 }
 
@@ -264,20 +262,17 @@ function showPortraitLayout(rotateIcon, title, canvasWrapper, impressumBtn) {
 
 /**
  * Applies the normal playable layout: hides the rotate-device prompt
- * and shows the title, canvas, and impressum link, restoring the
- * background image.
+ * and shows the title and canvas, restoring the background image.
  *
  * @param {SVGElement} rotateIcon - The "please rotate your device" icon element.
  * @param {HTMLElement} title - The page title element.
  * @param {HTMLElement} canvasWrapper - The wrapper element containing the game canvas.
- * @param {HTMLElement} impressumBtn - The impressum link element.
  * @returns {void}
  */
-function showLandscapeLayout(rotateIcon, title, canvasWrapper, impressumBtn) {
+function showLandscapeLayout(rotateIcon, title, canvasWrapper) {
     rotateIcon.style.display = 'none';
     title.style.display = 'flex';
     canvasWrapper.style.display = 'flex';
-    impressumBtn.style.display = 'flex';
     document.body.style.backgroundImage = `url('img/5_background/bg_img.png')`;
 }
 
@@ -293,8 +288,6 @@ function showLandscapeLayout(rotateIcon, title, canvasWrapper, impressumBtn) {
  */
 function handleOrientationChange() {
     if (portraitQuery.matches) {
-        arrowsContainerRef.style.display = 'none';
-        throwContainerRef.style.display = 'none';
         showPortraitLayout(rotateIcon, title, canvasWrapper, impressumBtn);
         if (world && !world.isPaused) {
             world.helper.stopAllMovableObjects();
@@ -303,9 +296,7 @@ function handleOrientationChange() {
         }
 
     } else if (landscapeQuery.matches) {
-        arrowsContainerRef.style.display = (world && !world.endOfgame) ? 'flex' : 'none';
-        throwContainerRef.style.display = (world && !world.endOfgame) ? 'flex' : 'none';
-        showLandscapeLayout(rotateIcon, title, canvasWrapper, impressumBtn);
+        showLandscapeLayout(rotateIcon, title, canvasWrapper);
         if (world && world.isPaused) {
             world.helper.unpauseAllMovableObjects();
             world.helper.activateKeyboard();
@@ -313,10 +304,24 @@ function handleOrientationChange() {
         }
 
     } else {
-        arrowsContainerRef.style.display = 'none';
-        throwContainerRef.style.display = 'none';
-        showLandscapeLayout(rotateIcon, title, canvasWrapper, impressumBtn);
+        showLandscapeLayout(rotateIcon, title, canvasWrapper);
     }
+    updateGameUi();
+}
+
+/**
+ * Shows the touch controls only while a game is running on a touch
+ * device in landscape, and the impressum link only while no game is
+ * running (never in touch portrait).
+ *
+ * @returns {void}
+ */
+function updateGameUi() {
+    const isPlaying = Boolean(world && !world.endOfgame);
+    const touchDisplay = isPlaying && landscapeQuery.matches ? 'flex' : 'none';
+    arrowsContainerRef.style.display = touchDisplay;
+    throwContainerRef.style.display = touchDisplay;
+    impressumBtn.style.display = isPlaying || portraitQuery.matches ? 'none' : 'flex';
 }
 
 portraitQuery.addEventListener('change', handleOrientationChange);
@@ -346,10 +351,6 @@ document.getElementById('volume-off').onclick = () => {
     AudioHub.unmute();
     sound = true;
     localStorage.setItem('sound', 'true');
-}
-
-document.getElementById('full-screen-btn').onclick = () => {
-    canvas.requestFullscreen();
 }
 
 document.getElementById('play-pause-btn').onclick = () => {

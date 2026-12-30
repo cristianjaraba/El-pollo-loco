@@ -158,7 +158,7 @@ class Helper {
 
     /**
      * Removes the first object from an array whose `x` property
-     * matches the given value.
+     * matches the given value. Does nothing if there is no match.
      *
      * @param {number} value - The `x` value identifying the object to remove.
      * @param {Array<Object>} array - The array to remove the object from.
@@ -166,7 +166,10 @@ class Helper {
      */
     removeObjectFromArray(value, array) {
         const removeIndex = array.findIndex(item => item.x === value);
-        array.splice(removeIndex, 1);
+        // splice(-1, 1) would remove the last item (e.g. the endboss).
+        if (removeIndex !== -1) {
+            array.splice(removeIndex, 1);
+        }
     }
 
     // ---------- END OF GAME STATE ----------
@@ -233,6 +236,7 @@ class Helper {
         this.deactivateKeyboard();
         this.showEndButtons();
         this.activateEndButtons();
+        updateGameUi();
     }
 
     /**
@@ -306,7 +310,6 @@ class Helper {
         init();
         document.getElementById('neu_starten_btn').style.display = 'none';
         document.getElementById('zur_startseite_btn').style.display = 'none';
-        document.getElementById('full-screen-btn').style.display = 'none';
         document.getElementById('play-pause-btn').style.display = 'none';
 
         keyboard = new Keyboard();
@@ -325,10 +328,10 @@ class Helper {
         AudioHub.stopAll();
         document.getElementById('neu_starten_btn').style.display = 'none';
         document.getElementById('zur_startseite_btn').style.display = 'none';
-        document.getElementById('full-screen-btn').style.display = 'flex';
         this.destroy();
         keyboard = new Keyboard();
         world = new World(canvas, keyboard);
+        updateGameUi();
         world.helper.activateKeyboard();
         AudioHub.playOne(AudioHub.CHICKEN_BG);
         AudioHub.playLoop(AudioHub.BG_MUSIC, 21000);

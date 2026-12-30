@@ -280,7 +280,7 @@ class World {
     }
 
     /**
-     * Checks every thrown bottle against every enemy for collisions,
+     * Checks every thrown bottle against every living enemy for collisions,
      * dispatching to the boss-specific or regular-enemy hit handler
      * as appropriate.
      *
@@ -289,7 +289,7 @@ class World {
     checkBottleImpactOnChicken() {
         this.throwableObjects.forEach((bottle) => {
             this.level.enemies.forEach((enemy) => {
-                if (enemy.isColliding(bottle)) {
+                if (!enemy.isDead() && enemy.isColliding(bottle)) {
                     if (enemy instanceof Endboss) {
                         this.setBossHitSActions(bottle, enemy);
                     }
